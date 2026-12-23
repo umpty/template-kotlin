@@ -1,5 +1,8 @@
+import org.cyclonedx.gradle.CyclonedxDirectTask
+import org.cyclonedx.model.Component
+
 plugins {
-    id("umpty.kotlin")
+    id("umpty.kotlin-release")
     application
 }
 
@@ -11,9 +14,17 @@ distributions {
     }
 }
 
+listOf(tasks.distTar, tasks.distZip).forEach {
+    it.configure { archiveVersion = "" }
+}
+
 tasks.distTar {
     compression = Compression.GZIP
     archiveExtension = "tar.gz"
+}
+
+tasks.named<CyclonedxDirectTask>("cyclonedxDirectBom") {
+    projectType = Component.Type.APPLICATION
 }
 
 tasks.register<Copy>("dist") {
