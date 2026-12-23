@@ -1,5 +1,6 @@
 COVERAGE ?= 90
 SHELL := bash
+SHA256 := $(shell command -v shasum > /dev/null && echo shasum -a 256 || echo sha256sum)
 
 .PHONY: check setup fmt lint test audit lock build sbom verify-wrapper verify-locks
 
@@ -20,19 +21,20 @@ setup: verify-wrapper $(OSV)
 $(OSV):
 	mkdir -p .tools
 	curl -fsSL -o $@.part https://github.com/google/osv-scanner/releases/download/v$(OSV_VERSION)/osv-scanner_$(OSV_PLATFORM)
-	echo "$(OSV_SHA256_$(OSV_PLATFORM))  $@.part" | shasum -a 256 -c
+	echo "$(OSV_SHA256_$(OSV_PLATFORM))  $@.part" | $(SHA256) -c
 	chmod +x $@.part
 	mv $@.part $@
 
 verify-wrapper:
-	version=$$(sed -n 's/^distributionUrl=.*gradle-\(.*\)-bin\.zip$$/\1/p' gradle/wrapper/gradle-wrapper.properties) && echo "$$(curl -fsSL https://services.gradle.org/distributions/gradle-$$version-wrapper.jar.sha256)  gradle/wrapper/gradle-wrapper.jar" | shasum -a 256 -c
+	version=$$(sed -n 's/^distributionUrl=.*gradle-\(.*\)-bin\.zip$$/\1/p' gradle/wrapper/gradle-wrapper.properties) && echo "$$(curl -fsSL https://services.gradle.org/distributions/gradle-$$version-wrapper.jar.sha256)  gradle/wrapper/gradle-wrapper.jar" | $(SHA256) -c
 
 verify-locks:
 	rm -rf build/locks
 	mkdir -p build/locks
 	tar -cf - --exclude=.git --exclude=.gradle --exclude=.kotlin --exclude=.tools --exclude=build --exclude='*.lockfile' . | tar -xf - -C build/locks
 	cd build/locks && ./gradlew --write-locks :build-logic:dependencies lockDependencies > /dev/null
-	diff <(cat $$(find . -name '*.lockfile' -not -path '*/build/*' | sort)) <(cd build/locks && cat $$(find . -name '*.lockfile' -not -path '*/build/*' | sort)) || { echo "The lockfiles do not match the build files. Run make lock." >&2; exit 1; }
+	cat $$(find . -name '*.lockfile' -not -path '*/build/*' | sort) > build/locks.txt
+	cd build/locks && cat $$(find . -name '*.lockfile' -not -path '*/build/*' | sort) | diff ../locks.txt - || { echo "The lockfiles do not match the build files. Run make lock." >&2; exit 1; }
 
 fmt:
 	./gradlew --no-build-cache ktlintFormat
