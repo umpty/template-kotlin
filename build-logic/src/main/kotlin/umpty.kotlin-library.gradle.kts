@@ -1,10 +1,14 @@
 plugins {
-    id("umpty.kotlin")
+    id("umpty.kotlin-release")
     `java-library`
 }
 
 java {
     withSourcesJar()
+}
+
+tasks.withType<Jar>().configureEach {
+    metaInf.from(rootProject.file("LICENSE"))
 }
 
 tasks.register<Copy>("dist") {

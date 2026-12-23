@@ -1,0 +1,16 @@
+[versions]
+kotlin = "2.5.0"
+ktlint = "2.0.0"
+
+[libraries]
+cyclonedx-gradle-plugin = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version = "3.6.1" }
+dependency-analysis-gradle-plugin = { module = "com.autonomousapps:dependency-analysis-gradle-plugin", version = "3.21.0" }
+detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version = "2.0.0-alpha.8" }
+freemarker = { module = "org.freemarker:freemarker", version = "2.3.35" }
+guava = { module = "com.google.guava:guava", version = "33.8.0-jre" }
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version = "0.9.11" }
+ktlint-cli = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }
+ktlint-gradle-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version = "15.0.1" }
+lz4-java = { module = "at.yawk.lz4:lz4-java", version = "1.16.0" }
+opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "1.69.0" }

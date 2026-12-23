@@ -11,6 +11,11 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
     }
+    versionCatalogs {
+        create("tools") {
+            from(files("build-logic/gradle/libs.versions.toml"))
+        }
+    }
 }
 
 rootProject.name = "template-kotlin"

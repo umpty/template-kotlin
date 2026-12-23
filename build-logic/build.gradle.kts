@@ -13,7 +13,14 @@ dependencyLocking {
     lockMode = LockMode.STRICT
 }
 
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+}
+
 dependencies {
+    implementation(libs.cyclonedx.gradle.plugin)
     implementation(libs.dependency.analysis.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
     implementation(libs.kotlin.gradle.plugin)
@@ -21,7 +28,7 @@ dependencies {
     implementation(libs.ktlint.gradle.plugin)
 
     constraints {
-        implementation("org.freemarker:freemarker:2.3.35") {
+        implementation(libs.freemarker) {
             because("GHSA-27j2-h3m2-8237 in the version Kover asks for")
         }
     }

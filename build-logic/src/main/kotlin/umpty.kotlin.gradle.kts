@@ -1,7 +1,9 @@
 import com.autonomousapps.DependencyAnalysisExtension
 import com.autonomousapps.DependencyAnalysisSubExtension
+import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.FailOnSeverity
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+import org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -13,7 +15,9 @@ plugins {
 
 val analysisTools = listOf("detekt", "ktlint", "ktlintRuleset")
 val coverageFloor = providers.gradleProperty("coverage").map(String::toInt).getOrElse(90)
-val ktlintVersion = versionCatalogs.named("libs").findVersion("ktlint").get().requiredVersion
+val tools = versionCatalogs.named("tools")
+val dynamicVersion = Regex("""[\[\](),+]|^latest\.|-SNAPSHOT$""")
+val lz4 = tools.findLibrary("lz4-java").get().get()
 
 if (project != rootProject) {
     group = rootProject.group
@@ -34,10 +38,16 @@ dependencyLocking {
     lockMode = LockMode.STRICT
 }
 
+configurations.configureEach {
+    dependencies.withType<ExternalDependency>().configureEach {
+        require(!version.orEmpty().contains(dynamicVersion)) { "$group:$name:$version is not an exact version" }
+    }
+}
+
 configurations.matching { it.name in analysisTools }.configureEach {
     resolutionStrategy.dependencySubstitution {
         substitute(module("org.lz4:lz4-java"))
-            .using(module("at.yawk.lz4:lz4-java:1.16.0"))
+            .using(module("$lz4"))
             .because("GHSA-vqf4-7m7x-wgfc and others, fixed only in the maintained fork")
     }
 }
@@ -45,10 +55,10 @@ configurations.matching { it.name in analysisTools }.configureEach {
 dependencies {
     constraints {
         analysisTools.forEach { tool ->
-            add(tool, "com.google.guava:guava:33.8.0-jre") {
+            add(tool, tools.findLibrary("guava").get()) {
                 because("GHSA-xxph-c9ww-hj94 in the version the Kotlin Analysis API asks for")
             }
-            add(tool, "io.opentelemetry:opentelemetry-api:1.69.1") {
+            add(tool, tools.findLibrary("opentelemetry-api").get()) {
                 because("GHSA-ccrj-gw8r-854m in the version the Kotlin Analysis API asks for")
             }
         }
@@ -75,11 +85,27 @@ detekt {
     failOnSeverity = FailOnSeverity.Warning
 }
 
+tasks.withType<Detekt>().configureEach {
+    val generated = layout.buildDirectory.get().asFile
+    exclude { it.file.startsWith(generated) }
+}
+
 ktlint {
-    version = ktlintVersion
+    version = tools.findVersion("ktlint").get().requiredVersion
+    filter {
+        val generated = layout.buildDirectory.get().asFile
+        exclude { it.file.startsWith(generated) }
+    }
 }
 
 if (project == rootProject) {
+    val scripts =
+        fileTree(projectDir) {
+            include("*.kts", "build-logic/*.kts", "build-logic/src/**/*.kts")
+        }
+    listOf("runKtlintCheckOverKotlinScripts", "runKtlintFormatOverKotlinScripts").forEach {
+        tasks.named<BaseKtLintCheckTask>(it) { setSource(scripts) }
+    }
     configure<DependencyAnalysisExtension> {
         issues {
             all {
@@ -101,5 +127,9 @@ if (project == rootProject) {
 
 tasks.register<DependencyReportTask>("lockDependencies") {
     description = "Resolves every configuration so that --write-locks records all of them."
-    outputFile = layout.buildDirectory.file("reports/dependencies.txt").get().asFile
+    outputFile =
+        layout.buildDirectory
+            .file("reports/dependencies.txt")
+            .get()
+            .asFile
 }

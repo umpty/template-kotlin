@@ -1,5 +1,7 @@
 package umpty.templatekotlin
 
+import java.io.OutputStream
+import java.io.PrintStream
 import java.lang.management.ManagementFactory
 import kotlin.io.path.Path
 import kotlin.io.path.pathString
@@ -14,6 +16,13 @@ class MainTest {
 
         assertEquals(0, process.waitFor())
         assertEquals("hello, world" + System.lineSeparator(), output)
+    }
+
+    @Test
+    fun `reports output that could not be written`() {
+        val closed = OutputStream.nullOutputStream().apply { close() }
+
+        assertEquals(1, PrintStream(closed).use(::run))
     }
 
     // Starts the entry point in its own JVM, with the coverage agent of the test JVM so it is measured too.
