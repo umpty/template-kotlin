@@ -3,7 +3,7 @@ kotlin = "2.5.0"
 ktlint = "2.0.0"
 
 [libraries]
-cyclonedx-gradle-plugin = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version = "3.6.0" }
+cyclonedx-gradle-plugin = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version = "3.6.1" }
 dependency-analysis-gradle-plugin = { module = "com.autonomousapps:dependency-analysis-gradle-plugin", version = "3.21.0" }
 detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version = "2.0.0-alpha.8" }
 freemarker = { module = "org.freemarker:freemarker", version = "2.3.35" }
