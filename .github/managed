@@ -4,9 +4,13 @@
 .github/managed
 .github/workflows/ci.yml
 .github/workflows/release.yml
-CONTRIBUTING.md
 LICENSE
 Makefile
+build-logic/build.gradle.kts
+build-logic/settings.gradle.kts
+build-logic/src/main/kotlin/umpty.kotlin-application.gradle.kts
+build-logic/src/main/kotlin/umpty.kotlin-library.gradle.kts
+build-logic/src/main/kotlin/umpty.kotlin.gradle.kts
 detekt.yml
 gradle.properties
 gradle/gradle-daemon-jvm.properties

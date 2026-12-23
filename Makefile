@@ -1,4 +1,6 @@
-.PHONY: check setup fmt lint test audit lock
+COVERAGE ?= 90
+
+.PHONY: check setup fmt lint test audit lock build
 
 OSV_VERSION := 2.8.1
 OSV_SHA256_darwin_amd64 := a4c9f489224ef5e0696fb7bb4d85bacdf24b668107af0c072f91298d68662c45
@@ -25,16 +27,22 @@ fmt:
 	./gradlew ktlintFormat
 
 lint:
-	./gradlew ktlintCheck detektMain detektTest buildHealth classes testClasses
+	./gradlew ktlintCheck detektMain detektTest projectHealth classes testClasses
 
 test:
-	./gradlew test koverVerify
+	./gradlew test koverVerify -Pcoverage=$(COVERAGE)
 
 audit:
 	version=$$(sed -n 's/^distributionUrl=.*gradle-\(.*\)-bin\.zip$$/\1/p' gradle/wrapper/gradle-wrapper.properties) && echo "$$(curl -fsSL https://services.gradle.org/distributions/gradle-$$version-wrapper.jar.sha256)  gradle/wrapper/gradle-wrapper.jar" | shasum -a 256 -c
-	$(OSV) scan source --lockfile gradle.lockfile --lockfile buildscript-gradle.lockfile
+	$(OSV) scan source $$(find . -name gradle.lockfile -o -name buildscript-gradle.lockfile | sed 's/^/--lockfile=/')
 
 lock:
-	rm -f gradle.lockfile buildscript-gradle.lockfile settings-gradle.lockfile
+	find . -name '*.lockfile' -not -path './.git/*' -delete
 	perl -0pi -e 's|\s*<components>.*</components>||s' gradle/verification-metadata.xml
-	./gradlew --write-locks --refresh-dependencies --rerun-tasks --write-verification-metadata sha256 dependencies ktlintCheck detektMain detektTest buildHealth test koverVerify assembleDist
+	./gradlew --write-locks --refresh-dependencies --rerun-tasks --write-verification-metadata sha256 :build-logic:dependencies lockDependencies ktlintCheck detektMain detektTest projectHealth test koverVerify dist
+
+build:
+	rm -rf build/dist
+	./gradlew dist
+
+-include project.mk
