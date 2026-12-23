@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
-    exclude-paths: ["build-logic/**"]
+    exclude-paths: [build-logic/**]
     schedule:
       interval: weekly
     cooldown:
