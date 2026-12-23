@@ -1,0 +1,16 @@
+.editorconfig
+.gitattributes
+.github/dependabot.yml
+.github/managed
+.github/workflows/ci.yml
+.github/workflows/release.yml
+CONTRIBUTING.md
+LICENSE
+Makefile
+detekt.yml
+gradle.properties
+gradle/gradle-daemon-jvm.properties
+gradle/wrapper/gradle-wrapper.jar
+gradle/wrapper/gradle-wrapper.properties
+gradlew
+gradlew.bat
