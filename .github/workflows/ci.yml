@@ -20,9 +20,9 @@ jobs:
   check:
     if: ${{ !cancelled() }}
     needs: repo
-    uses: umpty/.github/.github/workflows/kotlin.yml@main
+    uses: umpty/.github/.github/workflows/kotlin.yml@kotlin-cache
     with:
-      os: ${{ needs.repo.outputs.os }}
+      os: '["windows-latest"]'
   gate:
     if: ${{ always() }}
     needs: [repo, check]
