@@ -5,6 +5,10 @@ plugins {
     id("org.cyclonedx.bom")
 }
 
+tasks.jar {
+    manifest.attributes("Implementation-Title" to project.name, "Implementation-Version" to project.version)
+}
+
 val directBom =
     tasks.named<CyclonedxDirectTask>("cyclonedxDirectBom") {
         includeConfigs = listOf("runtimeClasspath")

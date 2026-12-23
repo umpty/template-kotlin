@@ -14,6 +14,10 @@ distributions {
     }
 }
 
+listOf(tasks.distTar, tasks.distZip).forEach {
+    it.configure { archiveVersion = "" }
+}
+
 tasks.distTar {
     compression = Compression.GZIP
     archiveExtension = "tar.gz"

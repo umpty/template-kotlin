@@ -1,5 +1,6 @@
 COVERAGE ?= 90
 SHELL := bash
+GRADLE := sh ./gradlew
 SHA256 := $(shell command -v shasum > /dev/null && echo shasum -a 256 || echo sha256sum)
 
 .PHONY: check setup fmt lint test audit lock build sbom verify-wrapper verify-locks
@@ -32,18 +33,18 @@ verify-locks:
 	rm -rf build/locks
 	mkdir -p build/locks
 	tar -cf - --exclude=.git --exclude=.gradle --exclude=.kotlin --exclude=.tools --exclude=build --exclude='*.lockfile' . | tar -xf - -C build/locks
-	cd build/locks && ./gradlew --write-locks :build-logic:dependencies lockDependencies > /dev/null
+	cd build/locks && $(GRADLE) --write-locks :build-logic:dependencies lockDependencies > /dev/null
 	cat $$(find . -name '*.lockfile' -not -path '*/build/*' | sort) > build/locks.txt
 	cd build/locks && cat $$(find . -name '*.lockfile' -not -path '*/build/*' | sort) | diff ../locks.txt - || { echo "The lockfiles do not match the build files. Run make lock." >&2; exit 1; }
 
 fmt:
-	./gradlew --no-build-cache ktlintFormat
+	$(GRADLE) --no-build-cache ktlintFormat
 
 lint: verify-locks
-	./gradlew --continue ktlintCheck detektMain detektTest projectHealth classes testClasses
+	$(GRADLE) --continue ktlintCheck detektMain detektTest projectHealth classes testClasses
 
 test:
-	./gradlew test koverVerify -Pcoverage=$(COVERAGE)
+	$(GRADLE) test koverVerify -Pcoverage=$(COVERAGE)
 
 audit: verify-wrapper sbom
 	$(OSV) scan source $$(find . \( -name gradle.lockfile -o -name buildscript-gradle.lockfile \) -not -path '*/build/*' | sed 's/^/--lockfile=/')
@@ -52,14 +53,14 @@ audit: verify-wrapper sbom
 lock:
 	find . -name '*.lockfile' -not -path './.git/*' -delete
 	perl -0pi -e 's|\s*<components>.*</components>||s' gradle/verification-metadata.xml
-	./gradlew --write-locks --refresh-dependencies --write-verification-metadata sha256 :build-logic:dependencies lockDependencies cyclonedxDirectBom > /dev/null
+	$(GRADLE) --write-locks --refresh-dependencies --write-verification-metadata sha256 :build-logic:dependencies lockDependencies cyclonedxDirectBom > /dev/null
 
 build:
 	rm -rf build/dist
-	./gradlew dist
+	$(GRADLE) dist
 
 sbom:
 	rm -f build/dist/*.cdx.json
-	./gradlew sbom
+	$(GRADLE) sbom
 
 -include project.mk
