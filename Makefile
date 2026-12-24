@@ -5,13 +5,13 @@ SHA256 := $(shell command -v shasum > /dev/null && echo shasum -a 256 || echo sh
 
 .PHONY: check setup fmt lint test audit lock build sbom notices verify-wrapper verify-locks
 
-OSV_VERSION := 2.7.1
-OSV_SHA256_darwin_amd64 := b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b
-OSV_SHA256_darwin_arm64 := b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3
-OSV_SHA256_linux_amd64 := fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
-OSV_SHA256_linux_arm64 := 983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81
-OSV_SHA256_windows_amd64.exe := 7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800
-OSV_SHA256_windows_arm64.exe := 5f3998b55c9268f8468502bbcb60645038fd5b145ee5e685e6ae2a32e923afc7
+OSV_VERSION := 2.8.0
+OSV_SHA256_darwin_amd64 := 50661472be93586c427e9bcb285663570e1498f1fa6524e3de539cf6fe23b784
+OSV_SHA256_darwin_arm64 := 43dae2cfd45e3ccddeef50218a098a89b35e6f72aad500b94095cea58fad3ee8
+OSV_SHA256_linux_amd64 := 8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494
+OSV_SHA256_linux_arm64 := ec0fa80a543d7d932b9dbc2e8dab5ccf683a10ca236dde51070509bb04a43f63
+OSV_SHA256_windows_amd64.exe := ab2fb619a98d3288f99d275e4076054abf70d0acdc79b27a88c083533d2aed47
+OSV_SHA256_windows_arm64.exe := ad51a823ef7550f29cd6d7d31167ee4943e1f97d8acfdcc6864334381aa4fd1e
 OSV_PLATFORM := $(shell uname -sm | tr 'A-Z ' 'a-z_' | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/' -e 's/^[a-z0-9]*_nt[^_]*_\(.*\)/windows_\1.exe/')
 OSV := .tools/osv-scanner-$(OSV_VERSION)-$(OSV_PLATFORM)
 
