@@ -3,7 +3,7 @@ SHELL := bash
 GRADLE := sh ./gradlew
 SHA256 := $(shell command -v shasum > /dev/null && echo shasum -a 256 || echo sha256sum)
 
-.PHONY: check setup fmt lint test audit lock build sbom verify-wrapper verify-locks
+.PHONY: check setup fmt lint test audit lock build sbom notices verify-wrapper verify-locks
 
 OSV_VERSION := 2.7.1
 OSV_SHA256_darwin_amd64 := b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b
@@ -41,26 +41,32 @@ fmt:
 	$(GRADLE) --no-build-cache ktlintFormat
 
 lint: verify-locks
-	$(GRADLE) --continue ktlintCheck detektMain detektTest projectHealth classes testClasses
+	$(GRADLE) --continue ktlintCheck detektSources projectHealth classes testClasses
 
 test:
 	$(GRADLE) test koverVerify -Pcoverage=$(COVERAGE)
 
-audit: verify-wrapper sbom
+audit: verify-wrapper sbom $(OSV)
 	$(OSV) scan source $$(find . \( -name gradle.lockfile -o -name buildscript-gradle.lockfile \) -not -path '*/build/*' | sed 's/^/--lockfile=/')
 	set -o pipefail; jq --slurp --slurpfile checked gradle/licenses.json --from-file gradle/licenses.jq build/dist/*.cdx.json | jq --from-file .github/licenses.jq
+	$(GRADLE) shipped
+	gradle/notices.sh build/NOTICES
 
 lock:
 	find . -name '*.lockfile' -not -path './.git/*' -delete
 	perl -0pi -e 's|\s*<components>.*</components>||s' gradle/verification-metadata.xml
 	$(GRADLE) --write-locks --refresh-dependencies --write-verification-metadata sha256 :build-logic:dependencies lockDependencies cyclonedxDirectBom > /dev/null
 
-build:
+build: notices
 	rm -rf build/dist
 	$(GRADLE) dist
 
 sbom:
 	rm -f build/dist/*.cdx.json
 	$(GRADLE) sbom
+
+notices: sbom
+	$(GRADLE) shipped
+	gradle/notices.sh NOTICES
 
 -include project.mk
