@@ -3,6 +3,7 @@ package umpty.templatekotlin
 import java.io.PrintStream
 import kotlin.system.exitProcess
 
+private const val NAME: String = "template-kotlin"
 private const val USAGE: String =
     """usage: template-kotlin [--help] [--version] [name]
 
@@ -21,19 +22,20 @@ internal fun run(
     out: PrintStream,
     err: PrintStream,
 ): Int {
-    val argument = arguments.firstOrNull() ?: "world"
-    val answer =
-        when {
-            arguments.size > 1 -> null
-            argument == "--help" || argument == "-h" -> USAGE
-            argument == "--version" -> Program::class.java.`package`.implementationVersion ?: "development"
-            argument.startsWith("-") -> null
-            else -> greet(argument)
-        }
-    if (answer == null) {
-        err.println("template-kotlin: unexpected argument ${arguments.last()}\n$USAGE")
+    val options = arguments.takeWhile { it != "--" }
+    val names = options.filterNot { it.startsWith("-") } + arguments.drop(options.size + 1)
+    val known = options.firstOrNull { it.startsWith("-") }
+    val wrong = if (known == null) names.getOrNull(1) else known.takeIf { it !in setOf("--help", "-h", "--version") }
+    if (wrong != null) {
+        err.println("$NAME: unexpected argument $wrong\n$USAGE")
         return 2
     }
+    val answer =
+        when (known) {
+            null -> greet(names.firstOrNull() ?: "world")
+            "--version" -> Program::class.java.`package`.implementationVersion ?: "development"
+            else -> USAGE
+        }
     out.println(answer)
     return if (out.checkError()) 1 else 0
 }

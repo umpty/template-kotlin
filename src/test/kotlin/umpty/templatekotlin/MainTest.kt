@@ -15,6 +15,8 @@ class MainTest {
     fun `answers its arguments`() {
         assertEquals(Triple(0, "hello, umpty\n", ""), answer("umpty"))
         assertEquals(Triple(0, "development\n", ""), answer("--version"))
+        assertEquals(Triple(0, "hello, -x\n", ""), answer("--", "-x"))
+        assertEquals(0, answer("--help", "extra").first)
         for (option in listOf("--help", "-h")) {
             val (code, output) = answer(option)
             assertEquals(0, code)
@@ -28,7 +30,7 @@ class MainTest {
             val (code, output, errors) = answer(*arguments)
             assertEquals(2, code)
             assertEquals("", output)
-            assertTrue(errors.startsWith("template-kotlin: unexpected argument ${arguments.last()}"))
+            assertTrue(errors.contains(": unexpected argument ${arguments.last()}\n"))
         }
     }
 
