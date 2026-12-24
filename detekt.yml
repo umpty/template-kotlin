@@ -63,5 +63,7 @@ style:
     active: true
   DoubleNegativeExpression:
     active: true
+  ReturnCount:
+    excludeGuardClauses: true
   UnnecessaryInnerClass:
     active: true

@@ -15,7 +15,7 @@
         $components[]
         | if .licenses then .licenses = [{expression: ([.licenses[] | .expression // .license.id // .license.name // "unknown"] | join(" OR "))}] else . end
         | if $checked[.key] then .licenses = [{expression: $checked[.key]}] else . end
-        | {name: "\(.group):\(.name)", version, purl, licenses}
+        | {name: "\(.group):\(.name)", version, purl, hashes, licenses}
       ]
     }
   end

@@ -3,5 +3,6 @@
 .tools/
 .idea/
 build/
+/NOTICES
 .env
 .DS_Store

@@ -18,6 +18,10 @@ val directBom =
         xmlOutput.convention(null as RegularFile?)
     }
 
+tasks.register("shipped") {
+    description = "Puts what a program ships into build/install, where make notices reads it."
+}
+
 tasks.register<Copy>("sbom") {
     description = "Copies the bill of materials of the runtime dependencies to the place the release reads."
     from(directBom.flatMap { it.jsonOutput })

@@ -23,5 +23,5 @@ git commit --all --message "Update checksums" && git push
 ## Requirements
 
 - Java 8 or newer to start the Gradle wrapper. Gradle downloads itself and the JDK pinned in `gradle/gradle-daemon-jvm.properties`
-- make, bash, curl, jq and perl
+- make, bash, curl, git, jq, perl and unzip
 - `make setup` installs `osv-scanner` into `.tools`

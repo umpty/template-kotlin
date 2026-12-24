@@ -90,6 +90,11 @@ tasks.withType<Detekt>().configureEach {
     exclude { it.file.startsWith(generated) }
 }
 
+tasks.register("detektSources") {
+    description = "Runs detekt with type resolution over every source set."
+    dependsOn(sourceSets.names.map { "detekt${it.replaceFirstChar(Char::uppercase)}" })
+}
+
 ktlint {
     version = tools.findVersion("ktlint").get().requiredVersion
     filter {

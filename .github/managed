@@ -3,6 +3,10 @@
 .github/dependabot.yml
 .github/licenses.jq
 .github/managed
+.github/notices.sh
+.github/notices/Apache-2.0.txt
+.github/notices/com.github.ajalt.colormath-colormath-jvm.txt
+.github/notices/org.jetbrains.kotlin-kotlin-stdlib.txt
 .github/workflows/ci.yml
 .github/workflows/release.yml
 .github/workflows/tag.yml
@@ -21,6 +25,7 @@ detekt.yml
 gradle.properties
 gradle/gradle-daemon-jvm.properties
 gradle/licenses.jq
+gradle/notices.sh
 gradle/wrapper/gradle-wrapper.jar
 gradle/wrapper/gradle-wrapper.properties
 gradlew
