@@ -9,8 +9,8 @@ Starting point for umpty Kotlin projects.
 Needs Java 25 or newer. Linux and macOS:
 
 ```sh
-mkdir -p ~/.local/bin ~/.local/share
-curl -fsSL https://github.com/umpty/template-kotlin/releases/latest/download/template-kotlin.tar.gz | tar -xzf - -C ~/.local/share
+mkdir -p ~/.local/bin ~/.local/share &&
+curl -fsSL https://github.com/umpty/template-kotlin/releases/latest/download/template-kotlin.tar.gz | tar -xzf - -C ~/.local/share &&
 ln -sf ~/.local/share/template-kotlin/bin/template-kotlin ~/.local/bin/
 ```
 
