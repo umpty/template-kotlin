@@ -1,0 +1,23 @@
+name: scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scan-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scan:
+    permissions:
+      contents: read
+      security-events: write
+    uses: umpty/.github/.github/workflows/scan.yml@main
