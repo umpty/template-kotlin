@@ -13,4 +13,4 @@ kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", ve
 ktlint-cli = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }
 ktlint-gradle-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version = "15.0.1" }
 lz4-java = { module = "at.yawk.lz4:lz4-java", version = "1.16.0" }
-opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "1.69.0" }
+opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "1.69.1" }
